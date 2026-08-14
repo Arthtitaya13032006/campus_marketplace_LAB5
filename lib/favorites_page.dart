@@ -11,7 +11,51 @@ class FavoritesPage extends StatelessWidget {
     final favorites = context.watch<FavoritesModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('รายการโปรดของฉัน')),
+      appBar: AppBar(
+        title: const Text('รายการโปรดของฉัน'),
+        actions: [
+          // เงื่อนไข: ถ้ามีรายการโปรดอย่างน้อย 1 รายการ ถึงจะแสดงปุ่มนี้
+          if (favorites.items.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.delete_sweep),
+              tooltip: 'ล้างรายการโปรดทั้งหมด',
+              onPressed: () {
+                // แสดง Dialog ยืนยันก่อนล้างข้อมูล
+                showDialog(
+                  context: context,
+                  builder: (BuildContext dialogContext) {
+                    return AlertDialog(
+                      title: const Text('ยืนยันการล้างข้อมูล'),
+                      content: const Text(
+                          'คุณต้องการลบรายการโปรดทั้งหมดใช่หรือไม่?'),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            // ปิด Dialog โดยไม่ทำอะไร
+                            Navigator.pop(dialogContext);
+                          },
+                          child: const Text('ยกเลิก'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            // ใช้ .read เพื่อส่งคำสั่งล้างข้อมูลแบบครั้งเดียวจบ
+                            context.read<FavoritesModel>().clear();
+                            // สั่งปิด Dialog
+                            Navigator.pop(dialogContext);
+                          },
+                          child: const Text(
+                            'ลบทั้งหมด',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
+        ],
+      ),
       body: favorites.items.isEmpty
           ? const Center(child: Text('ยังไม่มีสินค้าที่บันทึกไว้'))
           : ListView.builder(
